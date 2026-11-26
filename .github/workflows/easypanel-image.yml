@@ -26,6 +26,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+          run_install: false
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -43,10 +49,13 @@ jobs:
       # patch does not touch the Runner). If none matches, the Dockerfile
       # builds the Runner itself, which is slower but still works.
       - name: Compute the Runner inputs
+        id: inputs
+        continue-on-error: true
         run: node scripts/runner-image-resolve.mjs inputs --dir "$RUNNER_TEMP/runner-image-resolve"
 
       - name: Find the published Runner image
         id: runner
+        if: steps.inputs.outcome == 'success'
         continue-on-error: true
         run: node scripts/runner-image-resolve.mjs resolve --dir "$RUNNER_TEMP/runner-image-resolve"
 
